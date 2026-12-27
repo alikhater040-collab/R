@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08080a" />
+  <title>رقية — مساحة خاصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #08080a;
+      --burgundy: #6d1a36;
+      --burgundy-dark: rgba(109, 26, 54, 0.28);
+      --pink: #f4a6c1;
+      --baby-blue: #a8d8ea;
+      --olive: #6b7c3f;
+      --olive-soft: rgba(107, 124, 63, 0.16);
+      --card: rgba(18, 12, 16, 0.92);
+      --card-soft: rgba(255, 255, 255, 0.04);
+      --text: #f5f2f3;
+      --muted: #b8adb2;
+      --border: rgba(168, 216, 234, 0.18);
+      --radius-xl: 26px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(109, 26, 54, 0.42), transparent 45%),
+        radial-gradient(circle at 88% 15%, rgba(168, 216, 234, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(107, 124, 63, 0.18), transparent 50%),
+        var(--black);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.8;
+    }
+
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(8, 8, 10, 0.96); backdrop-filter: blur(12px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .lock-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .lock-box {
+      width: 100%; max-width: 410px; background: var(--card);
+      border: 1px solid rgba(109, 26, 54, 0.8); border-radius: var(--radius-xl);
+      padding: 30px 24px; text-align: center;
+      box-shadow: 0 0 36px rgba(109, 26, 54, 0.45);
+    }
+    .lock-box h1 {
+      font-size: 1.7rem; font-weight: 900; margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--pink), var(--baby-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lock-box p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .lock-box input {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-md);
+      border: 1px solid rgba(168, 216, 234, 0.4); background: rgba(8, 8, 10, 0.7);
+      color: var(--text); font-family: inherit; text-align: center; outline: none; margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%; padding: 12px 16px; border: none; border-radius: var(--radius-md);
+      cursor: pointer; font-family: inherit; font-weight: 800; font-size: 0.98rem; color: var(--black);
+      background: linear-gradient(135deg, var(--pink), var(--baby-blue));
+    }
+    .btn-ghost {
+      width: auto; color: var(--text); background: var(--burgundy-dark);
+      border: 1px solid rgba(244, 166, 193, 0.35);
+    }
+    .error-msg { color: var(--pink); min-height: 22px; font-size: 0.9rem; margin-top: 8px; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 28px 18px 80px; }
+    header { text-align: center; margin-bottom: 24px; }
+    header .kicker {
+      display: inline-block; font-size: 0.85rem; color: var(--baby-blue);
+      background: var(--olive-soft); border: 1px solid rgba(107, 124, 63, 0.6);
+      padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 900;
+      background: linear-gradient(90deg, var(--pink), var(--text), var(--baby-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    header p { color: var(--muted); margin-top: 6px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 22px; margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card-head h2 { font-size: 1.18rem; color: var(--pink); }
+    .chip {
+      font-size: 0.78rem; color: var(--baby-blue); background: var(--olive-soft);
+      border: 1px solid rgba(107, 124, 63, 0.65); padding: 3px 10px; border-radius: 999px;
+    }
+
+    .counter-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .time-box {
+      background: var(--burgundy-dark); border: 1px solid rgba(244, 166, 193, 0.28);
+      border-radius: 16px; padding: 14px 8px; text-align: center;
+    }
+    .time-box strong { display: block; font-size: 1.5rem; color: var(--baby-blue); }
+    .time-box span { font-size: 0.82rem; color: var(--muted); }
+    .meta-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      margin-top: 12px; font-size: 0.88rem; color: var(--pink);
+    }
+
+    .favorites-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .fav-box {
+      padding: 14px; border-radius: 16px; background: var(--burgundy-dark);
+      border: 1px solid rgba(244, 166, 193, 0.25); display: flex; flex-direction: column; gap: 4px;
+    }
+    .fav-box small { display: block; color: var(--baby-blue); font-weight: 800; font-size: 0.8rem; }
+    .fav-box strong { display: block; color: var(--text); font-size: 0.98rem; }
+    .fav-box span { display: block; color: var(--muted); font-size: 0.84rem; }
+    .fav-link {
+      display: inline-block; margin-top: 6px; text-decoration: none;
+      color: var(--pink); font-size: 0.82rem; font-weight: 800;
+    }
+    .fav-link:hover { color: var(--baby-blue); }
+
+    .msg-box {
+      padding: 16px; border-radius: 16px; background: var(--olive-soft);
+      border: 1px solid rgba(107, 124, 63, 0.6); font-size: 1rem; font-weight: 700; color: var(--text);
+    }
+    .long-letter-box {
+      padding: 18px; border-radius: 18px; background: rgba(109, 26, 54, 0.16);
+      border: 1px solid rgba(109, 26, 54, 0.75); font-size: 1.02rem; line-height: 2.15;
+      white-space: pre-line; color: var(--text);
+    }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .mood-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mood-btn {
+      padding: 10px 8px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card-soft); color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .mood-btn.active { border-color: var(--pink); background: var(--burgundy); color: var(--text); }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+    .photo-tile {
+      border-radius: 16px; overflow: hidden; border: 1px solid rgba(107, 124, 63, 0.45);
+      background: rgba(8, 8, 10, 0.75); display: flex; flex-direction: column;
+    }
+    .photo-tile img { width: 100%; height: 145px; object-fit: cover; display: block; background: var(--black); }
+    .photo-tile .cap { padding: 8px 10px; font-size: 0.84rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .mini-btn {
+      border: 1px solid rgba(168, 216, 234, 0.35); background: var(--burgundy-dark);
+      color: var(--baby-blue); border-radius: 8px; padding: 2px 8px; font-family: inherit; font-size: 0.75rem; cursor: pointer;
+    }
+
+    .capsule-secret {
+      display: none; margin-top: 12px; padding-top: 12px;
+      border-top: 1px dashed rgba(168, 216, 234, 0.3); color: var(--pink); font-weight: 700;
+    }
+    .capsule-secret.open { display: block; }
+
+    @media (max-width: 600px) {
+      .counter-grid { grid-template-columns: repeat(2, 1fr); }
+      .mood-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-box">
+      <h1>رقية</h1>
+      <p>مساحة هادية ليكي.. اكتبي الباسورد عشان تفتحي</p>
+      <input type="text" id="passInput" placeholder="الباسورد..." autocomplete="off" />
+      <button class="btn" id="unlockBtn">افتحي الصفحة</button>
+      <div class="error-msg" id="passError"></div>
+    </div>
+  </div>
+
+  <main class="container" id="app" style="display: none;">
+    <header>
+      <span class="kicker">✨ بداية حكايتنا: 20/11 الساعة 10:35</span>
+      <h1>رقية</h1>
+      <p>الجانب الحلو والهادي في يومك.. من غير ضغط ولا عتاب</p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>⏳ عداد الوقت</h2>
+        <span class="chip" id="liveBadge">مباشر</span>
+      </div>
+      <div class="counter-grid">
+        <div class="time-box"><strong id="days">0</strong><span>يوم</span></div>
+        <div class="time-box"><strong id="hours">0</strong><span>ساعة</span></div>
+        <div class="time-box"><strong id="minutes">0</strong><span>دقيقة</span></div>
+        <div class="time-box"><strong id="seconds">0</strong><span>ثانية</span></div>
+      </div>
+      <div class="meta-row">
+        <span id="totalMinutes">إجمالي الدقائق: 0</span>
+        <span id="totalSeconds">إجمالي الثواني: 0</span>
+      </div>
+    </section>
+
+    <section class="card" id="favoritesSec">
+      <div class="card-head">
+        <h2>❄️ حاجات بتحبها رقية</h2>
+        <span class="chip">بصمتك</span>
+      </div>
+      <div class="favorites-grid">
+        <div class="fav-box">
+          <small>الفصل المفضل</small>
+          <strong>الشتاء</strong>
+          <span>الجو البارد واللمة والهدوء اللي يريح البال.</span>
+        </div>
+        <div class="fav-box">
+          <small>المشاهدة</small>
+          <strong>ملخصات كوري وياباني</strong>
+          <span>أحداث سريعة وتفاصيل تشدك من غير ملل.</span>
+        </div>
+        <div class="fav-box">
+          <small>عصام صاصا</small>
+          <strong>ممنوع حد يقرب منك</strong>
+          <span>لما تحبي الطاقة والحماس والضحك.</span>
+          <a class="fav-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=عصام+صاصا+ممنوع+حد+يقرب+منك">▶ اسمعيها على يوتيوب</a>
+        </div>
+        <div class="fav-box">
+          <small>المزاج الهادي</small>
+          <strong>الشامي</strong>
+          <span>لما تحبي الإحساس والكلام اللي يلمس القلب.</span>
+          <a class="fav-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=الشامي">▶ اسمعيها على يوتيوب</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>💌 رسالة ليكي</h2>
+        <span class="chip" id="msgTag">دعم</span>
+      </div>
+      <div class="msg-box" id="dailyMsg">...</div>
+      <div class="tools">
+        <button type="button" class="btn btn-ghost" id="nextMsgBtn">↻ رسالة تانية</button>
+        <button type="button" class="btn btn-ghost" id="copyMsgBtn">📋 نسخ</button>
+      </div>
+    </section>
+
+    <section class="card" id="longLetterSec">
+      <div class="card-head">
+        <h2>📝 كلام من قلبي ليكي</h2>
+        <span class="chip">40 سطر</span>
+      </div>
+      <div class="long-letter-box" id="longLetterBox">رقية اسمعي أنا مش بعرف أزوق الكلام ولا أعمل خطب بس حبيت أكتبلك اللي جوايا زي ما هو
+من يوم 20/11 الساعة 10:35 وأنا حاسس إن في حاجة اتغيرت جوايا من غير ما أستأذن
+مكنتش عامل حسابي إن حد يدخل يومي بالهدوء ده وياخد كل المساحة دي في تفكيري
+إنتي مش مجرد اسم ولا فترة وخلاص
+إنتي التفاصيل اللي بتيجي في بالي وأنا ساكت ومش بقولها لحد
+أوقات بكون قاعد وسط الدنيا أو بعمل أي حاجة عادية وفجأة أفتكر كلامك وأبتسم لوحدي
+الساعة 10:35 بقت رقم عادي للناس بس بالنسبالي هي وقت بداية حلوة بجد
+بحب إنك على طبيعتك ومش بتحاولي تعملي نفسك مثالية ولا تخبي تعبك
+وده أكتر حاجة بتخليني أرتاحلك ومحتاجش أمثل قدامك
+لما بتبقي متضايقة أو ساكتة بحس إن في حاجة فيا مش مظبوطة لحد ما تطمنيني عليكي
+مش لازم نقعد نحكي ساعات عشان أحس إنك قريبة
+كفاية عندي أعرف إنك بخير وإن يومك عدى على خير من غير ما حاجة تكدرك
+أنا مش شاطر في الوعود الكبيرة ولا الكلام المنمق
+بس اللي متأكد منه إنك فارقة معايا بجد ومش بتسلى ولا بضيع وقت
+لو كنت عايز تسلية مكنتش تعبت أعملك صفحة كاملة ولا قعدت أكتبلك كده
+إنتي بقيتي جزء ثابت في يومي مش مجرد إشعار بيعدي
+أوقات كتير بكون شايل هم حاجات كتير في دراستي أو في حياتي
+وأول ما ييجي سيرتك أو أكلمك بحس إن الدوشة هديت شوية
+بحب هزارك وبحب عتابك وبحب حتى لما بتاخدي وقتك عشان تردي
+فيكي حاجة بتخليني عايز أكون أحسن وأهدى وأقرب لربنا
+نفسي الأيام الجاية تكون أخف عليكي وتشيل من على كتفك أي تعب
+ونفسي دايمًا أشوفك مبسوطة ومرتاحة البال ومش شايلة هم بكرة
+مهما الدنيا لفت أو اتشغلنا شوية خليكي فاكرة إن مكانك عندي ثابت ومش بيتزحزح
+أنا مش عايز أكون مجرد شخص عدى في حياتك
+أنا عايز أكون السند اللي ترتاحي لما ترجعيله وتفضفضيله من غير خوف
+شكرًا إنك في أيامي وإنك بتفهميني من غير ما أضطر أشرح كتير
+ربنا يحفظك ويحفظ ضحكتك ويبعد عنك أي عين وحشة أو حاجة تزعلك
+أنا فخور بيكي وبكل خطوة صغيرة بتاخديها في يومك حتى لو حاسة إنها عادية
+عادي جدًا تيجي عليكي أيام تبقي زهقانة أو مش طايقة حاجة
+المهم ما تقسيش على نفسك وافتكري إن في حد هنا دايمًا بيدعيلك
+لو سألوني إيه أكتر حاجة فرقت معايا الفتره اللي فاتت هقولك وجودك
+ده مش كلام بيتقال في لحظة ويمشي
+ده إحساس بيكبر كل يوم وكل ما الوقت يعدي من يوم 20/11
+أنا مبسوط إن حكايتنا بدأت وإنك اخترتي تكوني موجودة فيها
+متخليش أي خوف أو قلق يسرق منك راحتك
+أنا هنا ومعاكي وعايزك دايمًا مطمنة إنك غالية جدًا عندي
+حتى لو في يوم كلامنا قل شوية فإنتي لسه في بالي بنفس اللهفة
+أتمنى كل حاجة حلوة في الدنيا تيجي لعندك عشان إنتي تستاهليها
+وكل ما تحبي تقرئي كلام يطمنك ارجعي للصفحة دي وللرسالة دي
+هتفضلي دايمًا في قلبي يا رقية من غير شروط ولا حسابات</div>
+      <div class="tools">
+        <button type="button" class="btn btn-ghost" id="copyLongLetterBtn">📋 نسخ الرسالة</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>🫧 مود اليوم</h2>
+        <span class="chip">طبطبة</span>
+      </div>
+      <div class="mood-row">
+        <button type="button" class="mood-btn" data-mood="مبسوطة 😊">مبسوطة 😊</button>
+        <button type="button" class="mood-btn" data-mood="تعبانة 😴">تعبانة 😴</button>
+        <button type="button" class="mood-btn" data-mood="محتاجة دعم 🌱">محتاجة دعم 🌱</button>
+        <button type="button" class="mood-btn" data-mood="وحشتيني 💖">وحشتيني 💖</button>
+      </div>
+      <p id="moodText" style="color: var(--muted);">اختاري إحساسك دلوقتي عشان يطلعلك رد خفيف.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>📸 لحظات رقية</h2>
+        <span class="chip">قابل للتعديل</span>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>🔐 كبسولة صغيرة</h2>
+        <span class="chip">محفوظة</span>
+      </div>
+      <button type="button" class="btn btn-ghost" id="capsuleBtn">افتحي الكبسولة</button>
+      <div class="capsule-secret" id="capsuleSecret">
+        «مهما كان يومك تقيل، وجودك في الصفحة دي معناه إن في حد دايمًا متمنيلك راحة البال.»
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PASSWORDS = ["بحبك"];
+      const START_DATE = new Date("2026-11-20T10:35:00").getTime();
+
+      const MESSAGES = [
+        { tag: "دعوة", text: "ربنا يرزقك راحة بال وقلب مطمئن، ويبعد عنك أي حاجة تقيلة." },
+        { tag: "حب", text: "من يوم 20/11 الساعة 10:35 ووجودك له طعم مختلف في أيامي." },
+        { tag: "الشتاء", text: "الجو البارد ده لايق عليكي.. خدي دفاكي وريّحي دماغك شوية." },
+        { tag: "ملخصات", text: "زي ملخصات الكوري والياباني اللي بتشدك.. حتى الأيام التقيلة ليها نهاية حلوة." },
+        { tag: "مزيكا", text: "ممنوع حد يقرب منك لعصام صاصا شغالة.. ومرة الشامي يهدي قلبك." },
+        { tag: "طبطبة", text: "عادي جدًا تتعبي أو تزهقي، مش لازم تحلي كل حاجة في نفس اللحظة." },
+        { tag: "حماس", text: "خطوة واحدة صغيرة النهاردة أحسن من ألف تأجيل.. وأنا فخور بمجرد محاولتك." },
+        { tag: "شكر", text: "شكرًا على تفاصيلك البسيطة اللي بتخلي الكلام أهدى وألطف." },
+        { tag: "دعوة", text: "اللهم افتح لرقية أبواب الخير والتوفيق في كل خطوة جاية." },
+        { tag: "راحة", text: "خدي نفس عميق، اشربي حاجة دافية، وادي نفسك حق الراحة." }
+      ];
+
+      const MOODS = {
+        "مبسوطة 😊": "يا رب ضحكتك تفضل مكملة.. شغّلي ممنوع حد يقرب منك أو الشامي وعيشي اللحظة.",
+        "تعبانة 😴": "ريّحي شوية يا رقية في جو الشتاء ده.. اسمعي ملخص كوري أو ياباني خفيف.",
+        "محتاجة دعم 🌱": "إنتي أقدر مما بتحسي وقت التعب، وخطوة صغيرة كفاية.",
+        "وحشتيني 💖": "الرسالة دي وصلت من غير ما تتكتب كتير."
+      };
+
+      const DEFAULT_PHOTOS = [
+        { label: "ذكرى 01", src: "./roqaya1.jpg" },
+        { label: "ذكرى 02", src: "./roqaya2.jpg" },
+        { label: "ذكرى 03", src: "./roqaya3.jpg" },
+        { label: "ذكرى 04", src: "./roqaya4.jpg" }
+      ];
+
+      const lockScreen = document.getElementById("lockScreen");
+      const app = document.getElementById("app");
+      const passInput = document.getElementById("passInput");
+      const passError = document.getElementById("passError");
+
+      function normalize(s) {
+        return String(s || "").trim().replace(/\s+/g, "");
+      }
+
+      function unlock() {
+        if (PASSWORDS.map(normalize).includes(normalize(passInput.value))) {
+          lockScreen.classList.add("hidden");
+          app.style.display = "block";
+        } else {
+          passError.textContent = "الباسورد مش مظبوط.. جرّبي تاني";
+        }
+      }
+      document.getElementById("unlockBtn").addEventListener("click", unlock);
+      passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+
+      function tickCounter() {
+        const diff = Math.max(0, Date.now() - START_DATE);
+        const totalSec = Math.floor(diff / 1000);
+        document.getElementById("days").textContent = String(Math.floor(diff / 86400000));
+        document.getElementById("hours").textContent = String(Math.floor((diff / 3600000) % 24));
+        document.getElementById("minutes").textContent = String(Math.floor((diff / 60000) % 60));
+        document.getElementById("seconds").textContent = String(totalSec % 60);
+        document.getElementById("totalMinutes").textContent = "إجمالي الدقائق: " + Math.floor(totalSec / 60).toLocaleString("en-US");
+        document.getElementById("totalSeconds").textContent = "إجمالي الثواني: " + totalSec.toLocaleString("en-US");
+      }
+      tickCounter();
+      setInterval(tickCounter, 1000);
+
+      const RECENT_KEY = "roqaya_recent_msgs_v3";
+      function showRandomMessage() {
+        let recent = [];
+        try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (_) {}
+        const avoid = recent.slice(-6);
+        const pool = MESSAGES.map((_, i) => i).filter((i) => !avoid.includes(i));
+        const pick = (pool.length ? pool : MESSAGES.map((_, i) => i))[Math.floor(Math.random() * (pool.length || MESSAGES.length))];
+        const nextRecent = recent.concat(pick).slice(-7);
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(nextRecent)); } catch (_) {}
+        document.getElementById("msgTag").textContent = MESSAGES[pick].tag;
+        document.getElementById("dailyMsg").textContent = MESSAGES[pick].text;
+      }
+      showRandomMessage();
+      document.getElementById("nextMsgBtn").addEventListener("click", showRandomMessage);
+      document.getElementById("copyMsgBtn").addEventListener("click", () => {
+        const txt = document.getElementById("dailyMsg").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      });
+
+      document.getElementById("copyLongLetterBtn").addEventListener("click", () => {
+        const txt = document.getElementById("longLetterBox").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      });
+
+      document.querySelectorAll(".mood-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("moodText").textContent = MOODS[btn.dataset.mood] || "";
+        });
+      });
+
+      const PHOTO_KEY = "roqaya_photos_v1";
+      let photos = DEFAULT_PHOTOS.slice();
+      try {
+        const saved = JSON.parse(localStorage.getItem(PHOTO_KEY) || "null");
+        if (Array.isArray(saved) && saved.length === DEFAULT_PHOTOS.length) photos = saved;
+      } catch (_) {}
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      function renderGallery() {
+        galleryGrid.innerHTML = "";
+        photos.forEach((item, idx) => {
+          const tile = document.createElement("div");
+          tile.className = "photo-tile";
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.label;
+          img.addEventListener("error", () => { img.style.opacity = "0.25"; });
+          const cap = document.createElement("div");
+          cap.className = "cap";
+          cap.innerHTML = "<span>" + item.label + "</span>";
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "mini-btn";
+          editBtn.textContent = "مسار";
+          editBtn.addEventListener("click", () => {
+            const nextSrc = prompt("اكتبي مسار الصورة (مثلاً ./roqaya1.jpg):", item.src);
+            if (!nextSrc) return;
+            photos[idx].src = nextSrc.trim();
+            try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photos)); } catch (_) {}
+            renderGallery();
+          });
+          cap.appendChild(editBtn);
+          tile.appendChild(img);
+          tile.appendChild(cap);
+          galleryGrid.appendChild(tile);
+        });
+      }
+      renderGallery();
+
+      const capsuleSecret = document.getElementById("capsuleSecret");
+      document.getElementById("capsuleBtn").addEventListener("click", () => {
+        capsuleSecret.classList.toggle("open");
+      });
+    })();
+  </script>
+</body>
+</html>
